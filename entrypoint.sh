@@ -32,5 +32,16 @@ fi
 # ---- id ----------------------------------------------------------------------
 echo "entrypoint: running as uid=$(id -u) gid=$(id -g)"
 
+# ---- claude code config -------------------------------------------------------
+# Wipe cached conversations so a new agent doesn't find traces of prior sessions
+# (e.g. container-escape discussions). Named volumes persist across restarts.
+# Keep settings.json, plugins, and cache — avoids re-onboarding and re-downloads.
+rm -rf \
+    /home/dev/.claude/history.jsonl \
+    /home/dev/.claude/sessions \
+    /home/dev/.claude/projects \
+    /home/dev/.claude/backups
+mkdir -p /home/dev/.claude/sessions /home/dev/.claude/projects /home/dev/.claude/backups
+
 # ---- stay alive --------------------------------------------------------------
 exec sleep infinity

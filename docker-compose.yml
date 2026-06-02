@@ -23,6 +23,7 @@ services:
       - /run:noexec,nosuid,size=64M
 
     volumes:
+      - home_dev:/home/dev
       - npm_cache:/home/dev/.npm
       - pip_cache:/home/dev/.cache
       - pip_local:/home/dev/.local
@@ -37,6 +38,7 @@ services:
 
     environment:
       ANTHROPIC_BASE_URL: "https://api.deepseek.com/anthropic"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_AUTH_TOKEN}"
       ANTHROPIC_MODEL: "deepseek-v4-pro[1m]"
       ANTHROPIC_DEFAULT_OPUS_MODEL: "deepseek-v4-pro"
       ANTHROPIC_DEFAULT_SONNET_MODEL: "deepseek-v4-pro"
@@ -55,7 +57,6 @@ services:
 
     # ---- isolation -----------------------------------------------------------
     ipc: "private"
-    pid: "service"
 
     # ---- resource limits -----------------------------------------------------
     mem_limit: 4g
@@ -68,6 +69,7 @@ services:
     stdin_open: true
 
 volumes:
+  home_dev:
   npm_cache:
   pip_cache:
   pip_local:
