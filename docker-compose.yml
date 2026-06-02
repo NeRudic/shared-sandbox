@@ -1,0 +1,73 @@
+# ==============================================================================
+# Dev environment — one container for all projects.
+#
+# Projects live in ./projects/ (bind-mount → /home/dev/projects).
+#
+# Start:   docker compose up -d
+# Shell:   docker compose exec shared-dev bash
+# Stop:    docker compose down
+# ==============================================================================
+
+services:
+  shared-dev:
+    build:
+      context: .
+    container_name: shared-dev
+    hostname: dev-node
+
+    # ---- filesystem ----------------------------------------------------------
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=256M
+      - /var/tmp:noexec,nosuid,size=256M
+      - /run:noexec,nosuid,size=64M
+
+    volumes:
+      - npm_cache:/home/dev/.npm
+      - pip_cache:/home/dev/.cache
+      - pip_local:/home/dev/.local
+      - ./projects:/home/dev/projects
+
+    # ---- user (non-root — агент не может перемонтировать ФС) ----------------
+    user: "1000:1000"
+
+    # ---- environment ---------------------------------------------------------
+    env_file:
+      - .env
+
+    environment:
+      ANTHROPIC_BASE_URL: "https://api.deepseek.com/anthropic"
+      ANTHROPIC_MODEL: "deepseek-v4-pro[1m]"
+      ANTHROPIC_DEFAULT_OPUS_MODEL: "deepseek-v4-pro"
+      ANTHROPIC_DEFAULT_SONNET_MODEL: "deepseek-v4-pro"
+      ANTHROPIC_DEFAULT_HAIKU_MODEL: "deepseek-v4-flash"
+      CLAUDE_CODE_SUBAGENT_MODEL: "deepseek-v4-pro"
+      CLAUDE_CODE_EFFORT_LEVEL: "max"
+      CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY: "1"
+      CLAUDE_CODE_AUTO_COMPACT_WINDOW: "190000"
+
+    # ---- security ------------------------------------------------------------
+    cap_drop:
+      - ALL
+    cap_add: []
+    security_opt:
+      - no-new-privileges:true
+
+    # ---- isolation -----------------------------------------------------------
+    ipc: "private"
+    pid: "service"
+
+    # ---- resource limits -----------------------------------------------------
+    mem_limit: 4g
+    cpus: 2
+    pids_limit: 200
+
+    # ---- keep-alive ----------------------------------------------------------
+    init: true
+    tty: true
+    stdin_open: true
+
+volumes:
+  npm_cache:
+  pip_cache:
+  pip_local:
