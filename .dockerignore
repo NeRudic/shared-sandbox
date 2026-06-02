@@ -1,0 +1,26 @@
+# Secrets
+.env
+.env.*
+
+# Version control
+.git
+.gitignore
+.dockerignore
+
+# Docs (not needed inside image)
+*.md
+
+# Build outputs
+node_modules
+.venv
+artifacts
+__pycache__/
+
+# Python
+*.pyc
+*.pyo
+
+# OS
+.DS_Store
+Thumbs.db
+*.log

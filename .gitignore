@@ -1,0 +1,18 @@
+# Secrets
+.env
+.env.local
+.env.production
+
+# Generated
+artifacts/
+node_modules/
+.venv/
+__pycache__/
+
+# Python
+*.pyc
+*.pyo
+
+# OS
+.DS_Store
+Thumbs.db
